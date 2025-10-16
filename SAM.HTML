@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SPW POLYTECHNIC COLLEGE - Student Management with Batch</title>
+<style>
+  /* Same CSS styling as before */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+    margin: 0; padding: 20px;
+    color: #333;
+  }
+  header {
+    background-color: #5f2c82;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 2.8rem; }
+  h2 { font-weight: normal; font-size: 1.2rem; margin-top: 0.2rem; letter-spacing: 1px; }
+  form {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto 30px auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  label {
+    font-weight: bold;
+    margin-right: 8px;
+    display: inline-block;
+    width: 120px;
+    vertical-align: top;
+    margin-top: 10px;
+  }
+  select, input[type="text"], input[type="number"] {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 2px solid #5f2c82;
+    width: 200px;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    transition: border-color 0.3s ease;
+  }
+  select:hover, input[type="text"]:hover, input[type="number"]:hover {
+    border-color: #283e51;
+  }
+  button {
+    background-color: #4b79a1; 
+    color: #fff; 
+    padding: 12px 20px; 
+    border: none; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    margin-top: 10px;
+    width: 120px;
+    display: block;
+  }
+  button:hover {
+    background-color: #283e51;
+  }
+  table {
+    width: 100%; 
+    margin-top: 10px; 
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  th, td {
+    border: 1px solid #ddd; 
+    padding: 10px; 
+    text-align: center;
+  }
+  th {
+    background-color: #5f2c82;
+    color: white;
+  }
+  td[contenteditable="true"] {
+    background-color: #f0f4f9;
+    cursor: text;
+  }
+  .subjects-marks-cell {
+    text-align: left;
+    max-width: 300px;
+    word-wrap: break-word;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SPW POLYTECHNIC COLLEGE</h1>
+  <h2>Students List of All Branches with Subjects, Marks & Batch</h2>
+</header>
+
+<form id="studentForm" onsubmit="return addStudent();">
+  <label for="batch">Batch (Joining Year):</label>
+  <select id="batch" required>
+    <option value="2023">2023</option>
+    <option value="2024">2024</option>
+    <option value="2025">2025</option>
+    <option value="2026">2026</option>
+  </select>
+
+  <label for="pinNo">PIN No:</label>
+  <input type="text" id="pinNo" placeholder="Enter PIN No" required />
+  
+  <label for="name">Name:</label>
+  <input type="text" id="name" placeholder="Enter Student Name" required />
+  
+  <label for="branch">Branch:</label>
+  <select id="branch" required>
+    <option value="DCME">DCME</option>
+    <option value="DECE">DECE</option>
+    <option value="DCCP">DCCP</option>
+    <option value="CDPH">CDPH</option>
+  </select>
+  
+  <label for="year">Year:</label>
+  <select id="year" required>
+    <option value="1">1st Year</option>
+    <option value="2">2nd Year</option>
+    <option value="3">3rd Year</option>
+  </select>
+  
+  <label for="semester">Semester:</label>
+  <select id="semester" required>
+    <option value="1">Semester 1</option>
+    <option value="2">Semester 2</option>
+  </select>
+  
+  <div id="subjectsMarksContainer" style="margin-top: 20px;">
+    <!-- Subject marks inputs will be dynamically inserted here -->
+  </div>
+
+  <button type="submit">Add Student</button>
+</form>
+
+<h2>Filtered Students (By Batch, Branch, Year & Semester)</h2>
+<table id="studentsTable">
+  <thead>
+    <tr id="studentsTableHeader">
+      <!-- Dynamic headers inserted here -->
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Filtered students data rows inserted here -->
+  </tbody>
+</table>
+
+<hr style="margin: 40px 0;">
+
+<h2>View All Students of Selected Batch and Branch</h2>
+<table id="viewStudentsTable">
+  <thead>
+    <tr>
+      <th>Batch</th>
+      <th>PIN No</th>
+      <th>Name</th>
+      <th>Branch</th>
+      <th>Year</th>
+      <th>Semester</th>
+      <th>Subjects & Marks</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- All students data rows will be here -->
+  </tbody>
+</table>
+
+<script>
+  // Branch-specific subjects just like before
+  const subjects = {
+    "DCME": {
+      "1": {
+        "1": [
+          "Mathematics","Physics","Chemistry","C Programming",
+          "Basics of Computer Engineering","English","Engineering Drawing Lab",
+          "Physics Lab","Chemistry Lab","Basics of Computer Engineering Lab",
+          "C Programming Lab"
+        ],
+        "2": []
+      },
+      "2": {
+        "1": [
+          "Digital Electronics","Operating System","Data Structures Through C",
+          "Data Base Management Systems","Mathematics","Digital Electronics Lab",
+          "Data Base Management Systems Lab","Data Structures Through C Lab",
+          "Multimedia Lab"
+        ],
+        "2": [
+          "Java Programming","Computer Organization and Microprocessors",
+          "Software Engineering","Web Technology","Computer Networks",
+          "Computer Networks Lab","Java Programming Lab",
+          "Web Technology Lab","Communication Skills Lab"
+        ]
+      },
+      "3": {
+        "1": [
+          "Python Programming","Industrial Management and Entrepreneurship",
+          "Android Programming","Internet of Things","Big Data and Cloud Computing",
+          "Android Programming Lab","Python Programming Lab",
+          "Life Skills Lab","Project"
+        ],
+        "2": []
+      }
+    },
+    // Add other branches here (DECE, DCCP, CDPH) as before...
+    "DECE": {
+      "1": {
+        "1": [
+          "Electronic Components and Power Supplies",
+          "Electronic Devices and Circuit Theory",
+          "Microprocessors and Microcontrollers",
+          "Digital Electronics",
+          "Communication Systems",
+          "Microwave and Radar Engineering",
+          "Mobile and Wireless Communication",
+          "Embedded Systems",
+          "Internet of Things",
+          "Major Project"
+        ],
+        "2": []
+      },
+      // ... and so forth
+      "2": {
+        "1": [ "Signals and Systems", "Microcontroller and Embedded System", "Digital Signal Processing","Communication Engineering","Power Electronics","DSP Lab","Embedded System Lab"],
+        "2": ["VLSI Design","Wireless Communication","Optical Fiber Communication","Satellite Communication","Network Protocols","Project Work"]
+      },
+      "3": {
+        "1": ["Advanced Communication Systems","Microwave Engineering","Mobile Communication","Digital Image Processing","Information Theory and Coding","Project Development"],
+        "2": []
+      }
+    },
+    "DCCP": {
+      "1": { "1": ["Fluid Mechanics","Surveying I","Building Construction","Structural Mechanics","RCC Design and Drawing","Highway Engineering","Water Supply and Waste Water Engineering","Soil and Foundation Engineering","Construction Management","Project Work"], "2": []},
+      "2": { "1": ["Advanced Surveying","Concrete Technology","Transportation Engineering","Environmental Engineering","Building Services","Construction Planning and Management"],
+             "2": ["Quantity Surveying","Costing and Estimation","Building Materials and Testing","Professional Practice","Major Project"] },
+      "3": { "1":["Advanced Structural Design","Earthquake Resistant Design","Construction Equipment and Methods","Project Management","Industrial Training","Final Project Work"], "2": []}
+    },
+    "CDPH": {
+      "1": { "1": ["Environmental Science","Electronic Circuits","Advanced Communication Systems","Digital Communication","Optical Fiber Communication","Signal Processing","Microwave and Radar Engineering","Mobile Communication","Microcontrollers and Embedded System","Major Industry-Oriented Project"], "2": []},
+      "2": { "1": ["Communication Theory","Digital Systems Design","Telecommunication Networks","Wireless Communication Systems","Control Systems","Project Work"],
+             "2": ["Advanced Digital Communication","Fiber Optics and Laser","Microwave Engineering","Mobile and Satellite Communication","Project and Seminar"]},
+      "3": { "1": ["Advanced Signal Processing","Networking Protocols","Embedded Communication Systems","Industrial Electronics","Project Development","Ethical Hacking and Cyber Security"], "2": []}
+    }
+  };
+
+  // Data structure to hold all students (replace with backend/database for real app)
+  let students = [];
+
+  // Cached DOM
+  const batchSelect = document.getElementById('batch');
+  const branchSelect = document.getElementById('branch');
+  const yearSelect = document.getElementById('year');
+  const semesterSelect = document.getElementById('semester');
+  const subjectsMarksContainer = document.getElementById('subjectsMarksContainer');
+  const studentsTableHeader = document.getElementById('studentsTableHeader');
+  const studentsTableBody = document.getElementById('studentsTable').querySelector('tbody');
+  const viewStudentsTableBody = document.getElementById('viewStudentsTable').querySelector('tbody');
+
+  // Build subject inputs based on branch/year/semester
+  function buildSubjectInputs() {
+    const branch = branchSelect.value;
+    const year = yearSelect.value;
+    const semester = semesterSelect.value;
+
+    const currentSubjects = subjects?.[branch]?.[year]?.[semester] || [];
+    subjectsMarksContainer.innerHTML = '';
+    if (currentSubjects.length === 0) {
+      subjectsMarksContainer.innerHTML = '<p><em>No subjects for selected Branch, Year & Semester.</em></p>';
+      return;
+    }
+    currentSubjects.forEach(subj => {
+      const wrapper = document.createElement('div');
+      wrapper.style.marginBottom = '10px';
+      const label = document.createElement('label');
+      label.textContent = `${subj}:`;
+      label.style.fontWeight = 'bold';
+      label.style.display = 'inline-block';
+      label.style.width = '240px';
+      label.htmlFor = `mark-${subj.replace(/\s+/g, '')}`;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = 0;
+      input.max = 100;
+      input.required = true;
+      input.placeholder = 'Marks';
+      input.id = `mark-${subj.replace(/\s+/g, '')}`;
+      input.name = `mark-${subj.replace(/\s+/g, '')}`;
+      input.style.width = '200px';
+      input.style.padding = '8px 10px';
+      input.style.borderRadius = '8px';
+      input.style.border = '2px solid #5f2c82';
+      input.style.fontSize = '1rem';
+      wrapper.appendChild(label);
+      wrapper.appendChild(input);
+      subjectsMarksContainer.appendChild(wrapper);
+    });
+  }
+
+  function buildTableHeader() {
+    const branch = branchSelect.value;
+    const year = yearSelect.value;
+    const semester = semesterSelect.value;
+
+    const currentSubjects = subjects?.[branch]?.[year]?.[semester] || [];
+    let headers = ['Batch', 'PIN No', 'Name', 'Branch', 'Year', 'Semester'];
+    headers = headers.concat(currentSubjects);
+    headers.push('Action');
+    studentsTableHeader.innerHTML = '';
+    headers.forEach(h => {
+      const th = document.createElement('th');
+      th.textContent = h;
+      studentsTableHeader.appendChild(th);
+    });
+  }
+
+  function renderStudentsTable() {
+    studentsTableBody.innerHTML = '';
+
+    const batch = batchSelect.value;
+    const branch = branchSelect.value;
+    const year = yearSelect.value;
+    const semester = semesterSelect.value;
+
+    const filteredStudents = students.filter(student =>
+      student.batch === batch && 
+      student.branch === branch && 
+      student.year === year && 
+      student.semester === semester
+    );
+
+    filteredStudents.forEach((student, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${student.batch}</td>
+        <td>${student.pinNo}</td>
+        <td>${student.name}</td>
+        <td>${student.branch}</td>
+        <td>${student.year}</td>
+        <td>${student.semester}</td>
+        ${student.subjects.map(mark =>
+          `<td contenteditable="true" data-idx="${students.indexOf(student)}" data-subject="${mark.subject}">${mark.marks}</td>`
+        ).join('')}
+        <td><button onclick="deleteStudent(${students.indexOf(student)})" style="cursor:pointer;">Delete</button></td>
+      `;
+      Array.from(tr.querySelectorAll('td[contenteditable=true]')).forEach(cell => {
+        cell.addEventListener('blur', e => {
+          const rowIndex = e.target.getAttribute('data-idx');
+          const subj = e.target.getAttribute('data-subject');
+          const newMarks = e.target.textContent.trim();
+          students[rowIndex].subjects.find(s => s.subject === subj).marks = newMarks;
+          populateViewStudents(); // Update bottom view too
+        });
+      });
+      studentsTableBody.appendChild(tr);
+    });
+  }
+
+  function addStudent() {
+    const batch = batchSelect.value;
+    const pinNo = document.getElementById('pinNo').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const branch = branchSelect.value;
+    const year = yearSelect.value;
+    const semester = semesterSelect.value;
+
+    if (batch === '' || pinNo === '' || name === '') {
+      alert('Please fill all required fields.');
+      return false;
+    }
+
+    const currentSubjects = subjects?.[branch]?.[year]?.[semester] || [];
+    if (currentSubjects.length === 0) {
+      alert('No subjects defined for selected Branch, Year & Semester.');
+      return false;
+    }
+
+    let subjectsMarks = [];
+    for (const subj of currentSubjects) {
+      const input = document.getElementById(`mark-${subj.replace(/\s+/g, '')}`);
+      if (!input || input.value.trim() === '') {
+        alert(`Please enter marks for ${subj}.`);
+        return false;
+      }
+      const marksVal = input.value.trim();
+      if (isNaN(marksVal) || marksVal < 0 || marksVal > 100) {
+        alert(`Enter valid marks (0-100) for ${subj}.`);
+        return false;
+      }
+      subjectsMarks.push({ subject: subj, marks: marksVal });
+    }
+
+    students.push({ batch, pinNo, name, branch, year, semester, subjects: subjectsMarks });
+
+    document.getElementById('studentForm').reset();
+    buildSubjectInputs();
+    buildTableHeader();
+    renderStudentsTable();
+    populateViewStudents();
+
+    return false; // prevent form submission reload
+  }
+
+
+  function deleteStudent(index) {
+    if (index > -1 && index < students.length) {
+      students.splice(index, 1);
+      renderStudentsTable();
+      populateViewStudents();
+    }
+  }
+
+  function populateViewStudents() {
+    viewStudentsTableBody.innerHTML = '';
+    const batch = batchSelect.value;
+    const branch = branchSelect.value;
+
+    const filteredStudents = students.filter(student =>
+      student.batch === batch && student.branch === branch
+    );
+
+    filteredStudents.forEach((student, index) => {
+      const tr = document.createElement('tr');
+      const subjectMarks = student.subjects.map(s => `${s.subject}: ${s.marks}`).join(', ');
+      tr.innerHTML = `
+        <td>${student.batch}</td>
+        <td>${student.pinNo}</td>
+        <td>${student.name}</td>
+        <td>${student.branch}</td>
+        <td>${student.year}</td>
+        <td>${student.semester}</td>
+        <td class="subjects-marks-cell">${subjectMarks}</td>
+        <td><button onclick="deleteStudent(${students.indexOf(student)})" style="cursor:pointer;">Delete</button></td>
+      `;
+      viewStudentsTableBody.appendChild(tr);
+    });
+  }
+
+  // Event listeners for inputs to update UI on change
+  batchSelect.addEventListener('change', () => {
+    buildSubjectInputs();
+    buildTableHeader();
+    renderStudentsTable();
+    populateViewStudents();
+  });
+
+  branchSelect.addEventListener('change', () => {
+    buildSubjectInputs();
+    buildTableHeader();
+    renderStudentsTable();
+    populateViewStudents();
+  });
+
+  yearSelect.addEventListener('change', () => {
+    buildSubjectInputs();
+    buildTableHeader();
+    renderStudentsTable();
+  });
+
+  semesterSelect.addEventListener('change', () => {
+    buildSubjectInputs();
+    buildTableHeader();
+    renderStudentsTable();
+  });
+
+  // Initialize on page load
+  buildSubjectInputs();
+  buildTableHeader();
+  renderStudentsTable();
+  populateViewStudents();
+
+</script>
+
+</body>
+</html>
